@@ -36,49 +36,23 @@ class Net(nn.Module):
         return output
 
 
-def train(args, model, device, train_loader, optimizer, epoch):
+def train(
+    args, model: nn.Module, device, train_loader, optimizer: Optimizer, epoch: int
+):
     model.train()
-
-    train_loss = 0
-    correct = 0
-
     for batch_idx, (data, target) in enumerate(train_loader):
         data, target = data.to(device), target.to(device)
-
         optimizer.zero_grad()
-
         output = model(data)
         loss = F.nll_loss(output, target)
-
         loss.backward()
         optimizer.step()
-
-        train_loss += loss.item() * data.size(0)
-
-        pred = output.argmax(dim=1)
-        correct += pred.eq(target).sum().item()
-
         if batch_idx % args.log_interval == 0:
             print(
-                f"Train Epoch: {epoch} "
-                f"[{batch_idx * len(data)}/{len(train_loader.dataset)}] "
-                f"Loss: {loss.item():.6f}"
+                f"Train Epoch: {epoch} [{batch_idx * len(data)}/{len(train_loader.dataset)} ({100.0 * batch_idx / len(train_loader):.0f}%)]\tLoss: {loss.item():.6f}"
             )
-
             if args.dry_run:
                 break
-
-    # Average metrics over the training dataset
-    train_loss /= len(train_loader.dataset)
-    accuracy = 100.0 * correct / len(train_loader.dataset)
-
-    print(
-        f"Training set: Average loss: {train_loss:.4f}, "
-        f"Accuracy: {correct}/{len(train_loader.dataset)} "
-        f"({accuracy:.2f}%)"
-    )
-
-    return train_loss, accuracy
 
 
 def test(model: nn.Module, device, test_loader):
@@ -195,12 +169,8 @@ def main():
 
     scheduler = StepLR(optimizer, step_size=1, gamma=args.gamma)
     for epoch in range(1, args.epochs + 1):
-        train_loss, train_acc = train(
-            args, model, device, train_loader, optimizer, epoch
-        )
-
+        train(args, model, device, train_loader, optimizer, epoch)
         test(model, device, test_loader)
-
         scheduler.step()
 
     if args.save_model:
