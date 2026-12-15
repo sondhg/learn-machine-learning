@@ -1,0 +1,220 @@
+\documentclass{thesis}
+\usepackage[utf8]{inputenc} %
+\usepackage[T5]{fontenc} % Font Vietnamese
+\usepackage{graphicx} % Figure
+\usepackage{float} % Set position figure or table
+\usepackage{mathptmx} % select font Times New Roman
+\usepackage{geometry} % Set parameters paper
+\usepackage{xcolor}
+\usepackage[fontsize=13pt]{scrextend} % set font size = 13pt
+\usepackage{indentfirst} % Indent first line
+% \usepackage{microtype}
+\usepackage[protrusion=false]{microtype}
+\usepackage{titling}
+\usepackage{multicol}
+
+%% START DOCUMENT
+\begin{document}
+
+% CREATE COVER PAGE
+
+\begin{center}
+  \vspace{12pt} % line spacing
+  \textbf{\fontsize{15pt}{0pt} \selectfont{} ĐẠI HỌC BÁCH KHOA HÀ NỘI }
+  \vspace{0.5cm}
+
+  % INSERT LOGO
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=2cm,height=3cm]{logoBK.png}
+  \end{figure}
+
+  % THESIS TYPE
+  \vspace{48pt}
+  \fontsize{25pt}{0pt}{\fontfamily{qag}\selectfont{} \textbf{BÁO CÁO BÀI TẬP
+  LỚN\\NHÓM 14}}
+  \vspace{24pt}
+
+  % THESIS TITTLE
+  \fontsize{17pt}{0pt}{\fontfamily{qag}\selectfont{} \textbf {ĐỀ TÀI:
+  NHẬN DIỆN KÝ TỰ VIẾT TAY}}
+  \vspace{18pt}
+
+  % % NAME
+  % \fontsize{14pt}{0pt}\selectfont{} \textbf{ĐINH HOÀNG SƠN}
+  % \vspace{3pt}
+  %
+  % % EMAIL
+  % \fontsize{14pt}{0pt}\selectfont{} son.dh241853e@sis.hust.edu.vn
+  % \vspace{12pt} % line spacing
+
+  \begin{center}
+    \fontsize{14pt}{18pt}\selectfont
+    \begin{tabular}{|l|l|}
+      \hline
+      \textbf{Tên sinh viên} & \textbf{Mã số sinh viên} \\ \hline
+      ĐINH HOÀNG SƠN    & 20241853E \\ \hline
+      NGUYỄN MINH HOÀNG      & 20241751E \\ \hline
+    \end{tabular}
+  \end{center}
+
+  % % MAJOR
+  % \fontsize{14pt}{0pt}\selectfont{} \textbf{Ngành Kỹ thuật Điều khiển
+  % và Tự động hóa}
+\end{center}
+\vspace{48pt}
+
+% INFORMATION: SUPERVISOR NAME, STUDENT NAME,...
+\begin{table}[H]
+  \centering
+  \begin{tabular}{l l c}
+    \textbf{Giảng viên hướng dẫn:}    &  TS. Trần Thị Thảo \vspace{6pt} &  \\
+    &\vspace{3pt} & \fontsize{10pt}{0pt}\selectfont{} Chữ ký của GVHD \\
+    \textbf{Tên học phần:} & Học máy \vspace{3pt}\\
+    \textbf{Mã học phần:} & EE5456 \vspace{3pt}\\
+    \textbf{Mã lớp:} & 173728 \vspace{3pt}\\
+    \textbf{Khoa:} & Tự động hóa \vspace{3pt}\\
+    \textbf{Trường:} & Điện - Điện tử
+  \end{tabular}
+\end{table}
+
+% TIME
+\begin{center}
+  \vspace{48pt}
+  \fontsize{14pt}{0pt}\selectfont{} \textbf{Hà Nội, 11/2026}
+\end{center}
+
+% CREATE A NEW PAGE AND REMOVE PAGE NUMBER
+\thispagestyle{empty}
+\newpage
+%     \clearpage
+%            \thispagestyle{empty}
+%              \cleardoublepage
+
+% THESIS TASK
+
+\thispagestyle{empty}
+\newpage
+%        \clearpage
+%           \thispagestyle{empty}
+%               \cleardoublepage
+
+% THANKS
+\section*{LỜI CẢM ƠN}
+\thispagestyle{empty}
+Đây là mục tùy chọn, nên viết phần cảm ơn ngắn gọn, tránh dùng các từ sáo rỗng.
+
+\vspace{6pt}
+\hspace{7cm}Hà Nội, ngày 23 tháng 11 năm 2026
+
+\hspace{8.6cm} Sinh viên thực hiện      % command '\hspace' used to line indents
+
+\vspace{2cm}
+\hspace{9.25cm}\textbf{Đinh Hoàng Sơn} % change name
+
+\hspace{9.25cm}\textbf{Lê Quý Dương} % change name
+
+\hspace{9.25cm}\textbf{Nguyễn Quang Minh} % change name
+
+\hspace{9.25cm}\textbf{Vũ Minh Phương} % change name
+
+\newpage % create a new page
+%    \thispagestyle{empty}
+%        \clearpage
+%            \thispagestyle{empty}
+%              \cleardoublepage
+
+% SUMMARY PART
+\section*{TÓM TẮT ĐỒ ÁN}
+\thispagestyle{empty}
+
+% ...
+
+\thispagestyle{empty}
+\cleardoublepage
+
+% CONTENT
+\tableofcontents
+\thispagestyle{empty}
+\newpage
+%           \thispagestyle{empty}
+%              \cleardoublepage
+
+% LIST OF SYMBOLS AND ABBREVIATIONS
+\pagenumbering{roman}   % Roman numbering: i, ii, iii, iv,...
+\section*{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+\phantomsection \addcontentsline{toc}{section}{\numberline{} DANH MỤC
+KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+
+% Create table
+\begin{tabular}{ l l }
+  \hspace{1cm} CNN & \hspace{2cm} Convolutional Neural Network \\
+
+\end{tabular}
+\newpage
+
+% LIST OF FIGURES
+{\let\oldnumberline\numberline
+  \renewcommand{\numberline}{Hình~\oldnumberline}
+\listoffigures}
+\phantomsection\addcontentsline{toc}{section}{\numberline{} DANH MỤC HÌNH VẼ}
+\newpage
+
+% LIST OF TABLES
+{\let\oldnumberline\numberline
+  \renewcommand{\numberline}{Bảng~\oldnumberline}
+\listoftables}
+\phantomsection\addcontentsline{toc}{section}{\numberline{} DANH MỤC BẢNG BIỂU}
+\newpage
+
+%% --------------------------------------------------%%
+%------------CHAPTER 1---------------------------%
+%%-----------------------------------------------------%
+
+\pagenumbering{arabic} % numbering: 1,2,3,...
+\section*{CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI}
+\phantomsection
+\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 1. TỔNG QUAN ĐỀ
+TÀI} % Reference to content
+
+\setcounter{section}{1}
+\setcounter{subsection}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+%%--------------------------------------------------------
+
+\subsection{Bối cảnh phát triển toà nhà thông minh}
+
+\newpage
+%% --------------------------------------------------%%
+%------------CHAPTER 2---------------------------%
+%%-----------------------------------------------------%
+
+\section*{CHƯƠNG 2. SOMETHING}
+\phantomsection
+\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 2. SOMETHING}
+
+\setcounter{section}{2}
+\setcounter{subsection}{0}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+%%--------------------------------------------------------
+
+\subsection{something}
+
+\newpage
+
+% REFERENCES
+\phantomsection\addcontentsline{toc}{section}{\numberline {}TÀI LIỆU THAM KHẢO}
+
+\bibliography{citation}
+\newpage
+
+% APPENDIX
+\section*{PHỤ LỤC}
+\phantomsection\addcontentsline{toc}{section}{\numberline{} PHỤ LỤC}
+
+Phụ lục cần thêm (nếu có)
+...
+
+\end{document}
