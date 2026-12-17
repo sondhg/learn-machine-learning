@@ -12,6 +12,7 @@
 \usepackage[protrusion=false]{microtype}
 \usepackage{titling}
 \usepackage{multicol}
+\usepackage{amsmath,amssymb} % Mathematical notation
 
 %% START DOCUMENT
 \begin{document}
@@ -172,35 +173,880 @@ KÝ HIỆU VÀ CHỮ VIẾT TẮT}
 %%-----------------------------------------------------%
 
 \pagenumbering{arabic} % numbering: 1,2,3,...
-\section*{CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI}
+\section*{CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI}
 \phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 1. TỔNG QUAN ĐỀ
-TÀI} % Reference to content
+\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI}
 
 \setcounter{section}{1}
 \setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
 \setcounter{figure}{0}
 \setcounter{table}{0}
-%%--------------------------------------------------------
 
-\subsection{Bối cảnh phát triển toà nhà thông minh}
+\subsection{Đặt vấn đề}
+
+Nhận diện chữ số viết tay (Handwritten Digit Recognition) là một bài
+toán cơ bản trong lĩnh vực thị giác máy tính (Computer Vision) và
+nhận dạng mẫu (Pattern Recognition). Mục tiêu của bài toán là xây
+dựng một hệ thống có khả năng phân tích hình ảnh chứa chữ số được
+viết bởi con người và xác định chữ số tương ứng.
+
+Khác với chữ số được tạo ra bằng máy tính, chữ viết tay có sự khác
+biệt đáng kể giữa các cá nhân. Cùng một chữ số có thể được viết theo
+nhiều kiểu khác nhau về hình dạng, kích thước, độ nghiêng, độ dày nét
+và vị trí trong ảnh. Ngược lại, những chữ số khác nhau đôi khi có
+hình dạng tương đối giống nhau. Chẳng hạn, một số cách viết chữ số 4
+và 9, hoặc 3 và 5, có thể gây khó khăn cho quá trình phân loại.
+
+Những đặc điểm này khiến nhận diện chữ số viết tay trở thành một bài
+toán phù hợp để nghiên cứu các phương pháp học máy. Thay vì xây dựng
+các quy tắc nhận dạng thủ công cho từng chữ số, các mô hình học máy
+có thể học đặc trưng từ dữ liệu huấn luyện và sử dụng những đặc trưng
+đó để dự đoán nhãn của các hình ảnh chưa từng gặp.
+
+Trong những năm gần đây, mạng nơ-ron nhân tạo (Artificial Neural
+Networks) và học sâu (Deep Learning) đã trở thành những phương pháp
+quan trọng trong lĩnh vực nhận dạng hình ảnh. Trong đó, mạng nơ-ron
+truyền thẳng nhiều lớp (Multilayer Perceptron -- MLP), thường được
+triển khai dưới dạng mạng kết nối đầy đủ (Fully Connected Neural
+Network -- FCNN), và mạng nơ-ron tích chập (Convolutional Neural
+Network -- CNN) là hai kiến trúc có cách xử lý dữ liệu khác nhau.
+
+FCNN xử lý ảnh bằng cách chuyển toàn bộ điểm ảnh thành một vector đặc
+trưng, sau đó học mối quan hệ giữa các giá trị đầu vào thông qua các
+lớp kết nối đầy đủ. Trong khi đó, CNN sử dụng các phép tích chập để
+trích xuất đặc trưng cục bộ và khai thác cấu trúc không gian của ảnh.
+
+Việc so sánh hai kiến trúc này trên cùng một bài toán giúp làm rõ ảnh
+hưởng của cách biểu diễn dữ liệu và cấu trúc mạng đến hiệu quả phân
+loại hình ảnh.
+
+\subsection{Lý do lựa chọn đề tài}
+
+MNIST là một trong những bộ dữ liệu được sử dụng rộng rãi trong
+nghiên cứu nhận dạng chữ số viết tay. Bộ dữ liệu gồm 70.000 ảnh chữ
+số viết tay ở dạng ảnh xám, mỗi ảnh có kích thước $28 \times 28$
+pixel. Trong đó, 60.000 ảnh được sử dụng cho huấn luyện và 10.000 ảnh
+được dành cho kiểm thử \cite{lecun_mnist}.
+
+MNIST có một số đặc điểm khiến bộ dữ liệu này phù hợp với mục tiêu
+nghiên cứu của đề tài:
+
+\begin{itemize}
+  \item \textbf{Bài toán rõ ràng:} Mỗi ảnh thuộc một trong mười lớp
+    tương ứng với các chữ số từ 0 đến 9.
+  \item \textbf{Dữ liệu có cấu trúc thống nhất:} Các ảnh có cùng kích
+    thước và cùng dạng dữ liệu ảnh xám, giúp giảm độ phức tạp của
+    bước chuẩn bị dữ liệu.
+  \item \textbf{Có tập huấn luyện và tập kiểm thử tiêu chuẩn:} Việc
+    sử dụng cùng một bộ dữ liệu cho phép đối chiếu kết quả với những
+    nghiên cứu trước đó.
+  \item \textbf{Phù hợp để nghiên cứu kiến trúc mạng:} Kích thước ảnh
+    nhỏ giúp tập trung vào sự khác biệt giữa cách xử lý dữ liệu của
+    FCNN và CNN mà không cần đến tài nguyên tính toán quá lớn.
+\end{itemize}
+
+Bên cạnh đó, MNIST đã được sử dụng trong nhiều nghiên cứu về nhận
+dạng chữ số và học sâu. Vì vậy, việc lựa chọn bộ dữ liệu này tạo điều
+kiện để đặt kết quả thực nghiệm của đề tài trong bối cảnh những
+nghiên cứu đã được công bố.
+
+Đề tài tập trung vào hai kiến trúc FCNN và CNN. Đây là hai cách tiếp
+cận có sự khác biệt rõ rệt trong việc biểu diễn và xử lý ảnh, do đó
+phù hợp để xây dựng một nghiên cứu so sánh có phạm vi cụ thể.
+
+\subsection{Mục tiêu nghiên cứu}
+
+Mục tiêu chính của đề tài là nghiên cứu và so sánh khả năng nhận diện
+chữ số viết tay của mạng nơ-ron kết nối đầy đủ và mạng nơ-ron tích
+chập trên bộ dữ liệu MNIST.
+
+Các mục tiêu cụ thể bao gồm:
+
+\begin{itemize}
+  \item Tìm hiểu bài toán nhận diện chữ số viết tay và đặc điểm của
+    bộ dữ liệu MNIST.
+  \item Nghiên cứu cơ sở lý thuyết của mạng nơ-ron nhân tạo, FCNN và CNN.
+  \item Tìm hiểu cách hai kiến trúc biểu diễn và trích xuất đặc trưng
+    từ ảnh đầu vào.
+  \item Xây dựng hai mô hình có khả năng phân loại ảnh chữ số từ 0 đến 9.
+  \item Đánh giá và so sánh kết quả của hai mô hình dựa trên các chỉ số phù hợp.
+  \item Phân tích ưu điểm, hạn chế và nguyên nhân dẫn đến sự khác
+    biệt về hiệu quả giữa hai kiến trúc.
+\end{itemize}
+
+\subsection{Đối tượng và phạm vi nghiên cứu}
+
+\subsubsection{Đối tượng nghiên cứu}
+
+Đối tượng nghiên cứu của đề tài là các mô hình mạng nơ-ron nhân tạo
+được sử dụng trong bài toán phân loại ảnh chữ số viết tay, cụ thể:
+
+\begin{itemize}
+  \item Mạng nơ-ron kết nối đầy đủ (FCNN), thuộc nhóm mạng Perceptron
+    nhiều lớp (MLP).
+  \item Mạng nơ-ron tích chập (CNN), sử dụng các phép tích chập và
+    lấy mẫu để trích xuất đặc trưng từ ảnh.
+\end{itemize}
+
+\subsubsection{Phạm vi dữ liệu}
+
+Đề tài sử dụng bộ dữ liệu MNIST tiêu chuẩn với:
+
+\begin{itemize}
+  \item 60.000 ảnh trong tập huấn luyện.
+  \item 10.000 ảnh trong tập kiểm thử.
+  \item Kích thước mỗi ảnh: $28 \times 28$ pixel.
+  \item Ảnh đầu vào là ảnh xám với mười nhãn phân loại từ 0 đến 9.
+\end{itemize}
+
+Tập kiểm thử được giữ riêng để đánh giá khả năng tổng quát hóa của mô
+hình sau khi quá trình huấn luyện và lựa chọn cấu hình đã hoàn tất.
+Tập này không được sử dụng như dữ liệu huấn luyện hoặc để điều chỉnh
+các siêu tham số của mô hình.
+
+\subsubsection{Phạm vi mô hình}
+
+Đề tài giới hạn trong hai kiến trúc:
+
+\begin{enumerate}
+  \item FCNN: sử dụng vector đặc trưng được chuyển đổi từ ảnh $28
+    \times 28$ pixel.
+  \item CNN: sử dụng các lớp tích chập để khai thác đặc trưng không
+    gian của ảnh.
+\end{enumerate}
+
+Đề tài không tập trung vào các mô hình tổ hợp, mạng hồi quy, mạng
+Transformer hoặc những phương pháp nhận dạng chữ viết tay ở cấp độ văn bản.
+
+\subsection{Phương pháp nghiên cứu}
+
+Đề tài kết hợp phương pháp nghiên cứu lý thuyết và phương pháp thực nghiệm.
+
+\subsubsection{Nghiên cứu lý thuyết}
+
+Trước tiên, đề tài tìm hiểu đặc điểm của bài toán nhận diện chữ số
+viết tay, cấu trúc của bộ dữ liệu MNIST và các nguyên lý cơ bản của
+mạng nơ-ron nhân tạo.
+
+Tiếp theo, hai kiến trúc FCNN và CNN được nghiên cứu để làm rõ sự
+khác biệt về cách biểu diễn dữ liệu, cơ chế trích xuất đặc trưng và
+khả năng khai thác thông tin không gian trong ảnh.
+
+\subsubsection{Nghiên cứu thực nghiệm}
+
+Trên cơ sở lý thuyết, hai mô hình FCNN và CNN được xây dựng và huấn
+luyện trên cùng bộ dữ liệu MNIST.
+
+Kết quả được đánh giá bằng các chỉ số phân loại như độ chính xác
+(Accuracy), hàm mất mát (Loss) và ma trận nhầm lẫn (Confusion
+Matrix). Việc đánh giá trên cùng tập kiểm thử giúp đảm bảo tính nhất
+quán khi so sánh hai mô hình.
+
+Ngoài kết quả cuối cùng, quá trình huấn luyện cũng được phân tích
+nhằm tìm hiểu tốc độ hội tụ và sự thay đổi của hàm mất mát trong quá
+trình tối ưu.
+
+\subsection{Cấu trúc báo cáo}
+
+Ngoài phần mở đầu, kết luận và tài liệu tham khảo, báo cáo dự kiến
+được tổ chức thành các chương như sau:
+
+\begin{itemize}
+  \item \textbf{Chương 1 -- Giới thiệu đề tài:} Trình bày vấn đề
+    nghiên cứu, lý do lựa chọn đề tài, mục tiêu, phạm vi và phương
+    pháp nghiên cứu.
+  \item \textbf{Chương 2 -- Cơ sở lý thuyết và nghiên cứu liên quan:}
+    Trình bày bộ dữ liệu MNIST, nguyên lý mạng nơ-ron nhân tạo, FCNN,
+    CNN và các nghiên cứu liên quan.
+  \item \textbf{Chương 3 -- Thiết kế mô hình và phương pháp thực
+    nghiệm:} Trình bày kiến trúc hai mô hình, quy trình xử lý dữ
+    liệu, thiết lập huấn luyện và phương pháp đánh giá.
+  \item \textbf{Chương 4 -- Kết quả thực nghiệm và thảo luận:} Trình
+    bày kết quả, so sánh hai mô hình và phân tích các nhận xét rút ra
+    từ thực nghiệm.
+  \item \textbf{Chương 5 -- Kết luận và hướng phát triển:} Tổng kết
+    kết quả nghiên cứu, những hạn chế và hướng phát triển tiếp theo.
+\end{itemize}
 
 \newpage
 %% --------------------------------------------------%%
 %------------CHAPTER 2---------------------------%
 %%-----------------------------------------------------%
 
-\section*{CHƯƠNG 2. SOMETHING}
+\section*{CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ NGHIÊN CỨU LIÊN QUAN}
 \phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 2. SOMETHING}
+\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 2. CƠ SỞ LÝ THUYẾT
+VÀ NGHIÊN CỨU LIÊN QUAN}
 
 \setcounter{section}{2}
 \setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
 \setcounter{figure}{0}
 \setcounter{table}{0}
-%%--------------------------------------------------------
 
-\subsection{something}
+\subsection{Tổng quan về bộ dữ liệu MNIST}
+
+\subsubsection{Giới thiệu bộ dữ liệu}
+
+MNIST (Modified National Institute of Standards and Technology) là bộ
+dữ liệu ảnh chữ số viết tay được xây dựng từ hai cơ sở dữ liệu NIST.
+Bộ dữ liệu này được giới thiệu và phổ biến rộng rãi trong cộng đồng
+nghiên cứu học máy, đặc biệt là trong các bài toán nhận dạng chữ số
+và phân loại hình ảnh \cite{lecun_mnist}.
+
+MNIST bao gồm 70.000 ảnh chữ số viết tay, được chia thành hai tập:
+
+\begin{table}[H]
+  \centering
+  \caption{Phân chia dữ liệu trong bộ MNIST}
+  \label{tab:mnist-split}
+  \begin{tabular}{lrr}
+    \hline
+    \textbf{Tập dữ liệu} & \textbf{Số lượng ảnh} & \textbf{Tỷ lệ} \\
+    \hline
+    Huấn luyện & 60.000 & 85,71\% \\
+    Kiểm thử & 10.000 & 14,29\% \\
+    \hline
+    Tổng cộng & 70.000 & 100\% \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Mỗi ảnh có kích thước $28 \times 28$ pixel và được biểu diễn dưới
+dạng ảnh xám. Nhãn của mỗi ảnh là một số nguyên trong khoảng từ 0 đến
+9, tương ứng với chữ số được viết trong ảnh.
+
+\subsubsection{Đặc điểm của ảnh MNIST}
+
+Ảnh MNIST có hai chiều không gian: chiều cao và chiều rộng. Mỗi điểm
+ảnh (pixel) biểu diễn mức độ sáng tại vị trí tương ứng.
+
+Có thể biểu diễn một ảnh MNIST dưới dạng ma trận:
+
+\[
+  X =
+  \begin{bmatrix}
+    x_{1,1} & x_{1,2} & \cdots & x_{1,28} \\
+    x_{2,1} & x_{2,2} & \cdots & x_{2,28} \\
+    \vdots  & \vdots  & \ddots & \vdots \\
+    x_{28,1} & x_{28,2} & \cdots & x_{28,28}
+  \end{bmatrix}
+\]
+
+Trong đó, $x_{i,j}$ biểu diễn giá trị cường độ sáng của pixel tại
+hàng $i$, cột $j$.
+
+Với ảnh xám 8 bit, giá trị pixel nằm trong khoảng:
+
+\[
+  x_{i,j} \in \{0,1,\ldots,255\}
+\]
+
+Trong biểu diễn thông thường của MNIST, giá trị nhỏ hơn tương ứng với
+pixel tối hơn và giá trị lớn hơn tương ứng với pixel sáng hơn.
+
+Các ảnh trong MNIST đã được chuẩn hóa kích thước và căn giữa dựa trên
+trọng tâm của các pixel. Cụ thể, ảnh chữ số ban đầu được điều chỉnh
+để nằm trong vùng $20 \times 20$ pixel, sau đó được đặt vào khung ảnh
+$28 \times 28$ pixel \cite{lecun_mnist}.
+
+Quá trình chuẩn hóa này giúp giảm bớt sự khác biệt về kích thước và
+vị trí giữa các ảnh, đồng thời tạo ra dữ liệu đầu vào thống nhất cho
+các mô hình học máy.
+
+\subsubsection{Đặc điểm và thách thức của bài toán}
+
+Mặc dù MNIST có cấu trúc tương đối đơn giản, bài toán nhận diện chữ
+số vẫn tồn tại một số thách thức:
+
+\begin{itemize}
+  \item \textbf{Biến thiên trong cách viết:} Cùng một chữ số có thể
+    được viết với nhiều kiểu nét và hình dạng khác nhau.
+  \item \textbf{Sự tương đồng giữa các lớp:} Một số chữ số có những
+    đặc điểm hình dạng gần giống nhau, khiến việc phân biệt trở nên khó khăn.
+  \item \textbf{Sự thay đổi về độ nghiêng và vị trí:} Chữ số có thể
+    bị nghiêng hoặc không nằm hoàn toàn ở cùng một vị trí trong ảnh.
+  \item \textbf{Thông tin không gian:} Các nét chữ được tạo thành từ
+    mối quan hệ giữa những pixel lân cận. Việc khai thác mối quan hệ
+    này có ảnh hưởng đến khả năng nhận dạng.
+\end{itemize}
+
+Những đặc điểm trên tạo cơ sở để nghiên cứu sự khác biệt giữa FCNN và
+CNN trong việc xử lý dữ liệu hình ảnh.
+
+\subsection{Tổng quan về mạng nơ-ron nhân tạo}
+
+\subsubsection{Khái niệm}
+
+Mạng nơ-ron nhân tạo (Artificial Neural Network -- ANN) là mô hình
+tính toán được xây dựng dựa trên ý tưởng mô phỏng một số đặc điểm của
+mạng nơ-ron sinh học.
+
+Một mạng nơ-ron nhân tạo bao gồm các nút tính toán, thường được gọi
+là neuron, được tổ chức thành các lớp. Mỗi neuron nhận dữ liệu đầu
+vào, thực hiện phép biến đổi toán học và tạo ra giá trị đầu ra.
+
+Trong mạng nơ-ron truyền thẳng, thông tin được truyền từ lớp đầu vào
+qua các lớp ẩn và cuối cùng đến lớp đầu ra.
+
+\subsubsection{Neuron nhân tạo}
+
+Một neuron nhân tạo thực hiện hai bước chính: tính tổng có trọng số
+của các đầu vào và áp dụng hàm kích hoạt.
+
+Với vector đầu vào $\mathbf{x}$, đầu ra trước kích hoạt của neuron có
+thể được biểu diễn như sau:
+
+\[
+  z = \sum_{i=1}^{n} w_i x_i + b
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $x_i$ là giá trị đầu vào thứ $i$.
+  \item $w_i$ là trọng số tương ứng với đầu vào thứ $i$.
+  \item $b$ là hệ số bias.
+  \item $z$ là tổng có trọng số trước khi áp dụng hàm kích hoạt.
+\end{itemize}
+
+Giá trị đầu ra của neuron được tính bằng:
+
+\[
+  a = f(z)
+\]
+
+Trong đó $f$ là hàm kích hoạt (Activation Function). Trọng số và bias
+là những tham số có thể được điều chỉnh trong quá trình huấn luyện để
+mô hình học được mối quan hệ giữa dữ liệu đầu vào và nhãn đầu ra.
+
+\subsubsection{Hàm kích hoạt}
+
+Hàm kích hoạt tạo ra tính phi tuyến cho mạng nơ-ron. Nếu tất cả các
+lớp chỉ thực hiện những phép biến đổi tuyến tính, việc xếp chồng
+nhiều lớp tuyến tính vẫn có thể được biểu diễn thành một phép biến
+đổi tuyến tính duy nhất. Do đó, hàm kích hoạt là thành phần quan
+trọng giúp mạng nơ-ron học được những quan hệ phức tạp hơn trong dữ liệu.
+
+\textbf{ReLU (Rectified Linear Unit):}
+
+\[
+  f(x) = \max(0,x)
+\]
+
+ReLU giữ nguyên các giá trị dương và đưa các giá trị âm về 0. Hàm này
+có dạng đơn giản, tính toán hiệu quả và thường được sử dụng trong các
+lớp ẩn của mạng nơ-ron.
+
+\textbf{Sigmoid:}
+
+\[
+  f(x) = \frac{1}{1+e^{-x}}
+\]
+
+Sigmoid ánh xạ giá trị đầu vào về khoảng $(0,1)$. Hàm này từng được
+sử dụng phổ biến trong mạng nơ-ron và vẫn có thể xuất hiện trong một
+số bài toán phân loại nhị phân.
+
+\textbf{Softmax:}
+
+Với vector đầu vào $\mathbf{z}$ gồm $K$ giá trị, hàm Softmax được định nghĩa:
+
+\[
+  P(y=i \mid \mathbf{x}) =
+  \frac{e^{z_i}}{\sum_{j=1}^{K}e^{z_j}}
+\]
+
+Softmax chuyển các giá trị đầu ra thành một phân phối xác suất trên
+$K$ lớp. Tổng xác suất của tất cả các lớp bằng 1. Trong bài toán
+MNIST, $K=10$, tương ứng với mười chữ số từ 0 đến 9.
+
+\subsection{Mạng nơ-ron kết nối đầy đủ (FCNN)}
+
+\subsubsection{Khái niệm và cấu trúc}
+
+Mạng nơ-ron kết nối đầy đủ (Fully Connected Neural Network -- FCNN)
+là kiến trúc trong đó mỗi neuron của một lớp được kết nối với tất cả
+neuron của lớp kế tiếp.
+
+FCNN thường được xây dựng theo cấu trúc gồm:
+
+\begin{itemize}
+  \item \textbf{Lớp đầu vào (Input Layer):} Tiếp nhận các đặc trưng của dữ liệu.
+  \item \textbf{Các lớp ẩn (Hidden Layers):} Thực hiện những phép
+    biến đổi để học các đặc trưng và mối quan hệ giữa các giá trị đầu vào.
+  \item \textbf{Lớp đầu ra (Output Layer):} Tạo ra kết quả dự đoán của mô hình.
+\end{itemize}
+
+Đối với ảnh MNIST có kích thước $28 \times 28$, FCNN không trực tiếp
+xử lý ảnh dưới dạng ma trận hai chiều. Thay vào đó, ảnh được trải
+phẳng (Flatten) thành vector một chiều:
+
+\[
+  28 \times 28 = 784
+\]
+
+Do đó, mỗi ảnh được biểu diễn bởi vector:
+
+\[
+  \mathbf{x} \in \mathbb{R}^{784}
+\]
+
+Mỗi phần tử của vector tương ứng với giá trị của một pixel trong ảnh ban đầu.
+
+\subsubsection{Phép biến đổi giữa các lớp}
+
+Trong FCNN, phép biến đổi từ lớp trước sang lớp kế tiếp được biểu diễn bằng:
+
+\[
+  \mathbf{z}^{(l)} = W^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}
+\]
+
+\[
+  \mathbf{a}^{(l)} = f\left(\mathbf{z}^{(l)}\right)
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $\mathbf{a}^{(l-1)}$ là vector đầu ra của lớp trước.
+  \item $W^{(l)}$ là ma trận trọng số của lớp hiện tại.
+  \item $\mathbf{b}^{(l)}$ là vector bias.
+  \item $f$ là hàm kích hoạt.
+  \item $\mathbf{a}^{(l)}$ là đầu ra của lớp hiện tại.
+\end{itemize}
+
+Với lớp trước có $n_{\text{in}}$ neuron và lớp hiện tại có
+$n_{\text{out}}$ neuron, số lượng tham số của lớp kết nối đầy đủ là:
+
+\[
+  N_{\text{parameters}} = n_{\text{in}}n_{\text{out}} + n_{\text{out}}
+\]
+
+Thành phần thứ nhất là số trọng số kết nối giữa hai lớp, thành phần
+thứ hai là số bias.
+
+\subsubsection{Ưu điểm và hạn chế}
+
+FCNN có cấu trúc tương đối đơn giản và có khả năng học các mối quan
+hệ phi tuyến giữa những đặc trưng đầu vào. Tuy nhiên, khi áp dụng vào
+dữ liệu hình ảnh, kiến trúc này có một số hạn chế:
+
+\begin{itemize}
+  \item \textbf{Làm mất cấu trúc không gian trực tiếp:} Khi ảnh được
+    trải phẳng thành vector, mối quan hệ vị trí hai chiều giữa các
+    pixel không còn được biểu diễn trực tiếp trong cấu trúc đầu vào.
+  \item \textbf{Số lượng tham số lớn:} Các lớp kết nối đầy đủ cần một
+    trọng số cho mỗi cặp neuron giữa hai lớp liên tiếp. Khi số lượng
+    đặc trưng tăng, số tham số cũng tăng nhanh.
+  \item \textbf{Không tận dụng trực tiếp tính cục bộ của ảnh:} Các
+    pixel lân cận thường có quan hệ với nhau trong việc hình thành
+    nét chữ, nhưng FCNN không có cơ chế tích chập chuyên biệt để khai
+    thác cấu trúc này.
+\end{itemize}
+
+Mặc dù có những hạn chế trên, FCNN vẫn là một mô hình nền (baseline)
+phù hợp để đánh giá khả năng phân loại của mạng nơ-ron khi không sử
+dụng cơ chế tích chập.
+
+\subsection{Mạng nơ-ron tích chập (CNN)}
+
+\subsubsection{Khái niệm}
+
+Mạng nơ-ron tích chập (Convolutional Neural Network -- CNN) là một
+kiến trúc mạng nơ-ron được thiết kế để xử lý dữ liệu có cấu trúc dạng
+lưới, đặc biệt là hình ảnh.
+
+Khác với FCNN, CNN không ngay lập tức chuyển toàn bộ ảnh thành một
+vector đặc trưng. Thay vào đó, mạng sử dụng các bộ lọc (filter hoặc
+kernel) để thực hiện phép tích chập trên các vùng cục bộ của ảnh.
+
+Cơ chế này giúp CNN khai thác các đặc trưng không gian như đường
+biên, đoạn thẳng, đường cong và những hình dạng phức tạp hơn được
+hình thành từ các đặc trưng cơ bản.
+
+Một CNN điển hình có thể bao gồm các thành phần:
+
+\begin{itemize}
+  \item Lớp tích chập (Convolutional Layer).
+  \item Hàm kích hoạt (Activation Function).
+  \item Lớp lấy mẫu (Pooling Layer).
+  \item Lớp kết nối đầy đủ (Fully Connected Layer).
+  \item Lớp đầu ra (Output Layer).
+\end{itemize}
+
+\subsubsection{Phép tích chập}
+
+Phép tích chập là thành phần quan trọng nhất của CNN.
+
+Một kernel là ma trận có kích thước nhỏ, chứa các trọng số được học
+trong quá trình huấn luyện. Kernel được trượt trên ảnh đầu vào và
+thực hiện phép nhân từng phần tử tương ứng, sau đó cộng các kết quả
+để tạo ra giá trị đầu ra.
+
+Với ảnh đầu vào $X$ và kernel $K$, phép tích chập hai chiều có thể
+được biểu diễn dưới dạng:
+
+\[
+  Y(i,j) = \sum_m \sum_n K(m,n)X(i+m,j+n)
+\]
+
+Trong đó $Y(i,j)$ là giá trị tại vị trí $(i,j)$ của feature map đầu ra.
+
+Trong thực tế, phép tính được sử dụng trong các thư viện học sâu
+thường tương ứng với phép tương quan chéo (cross-correlation), tức
+kernel không bị lật trước khi thực hiện phép tính. Tuy nhiên, thao
+tác này thường vẫn được gọi chung là tích chập trong tài liệu về CNN.
+
+Khi kernel di chuyển qua các vị trí khác nhau của ảnh, nó có thể phản
+hồi với những mẫu đặc trưng xuất hiện trong vùng ảnh tương ứng. Ví
+dụ, một kernel có thể học cách phản hồi với những đường nét hoặc cạnh
+có hướng nhất định. Các kernel khác có thể học những mẫu đặc trưng khác.
+
+\subsubsection{Các tham số của lớp tích chập}
+
+Một lớp tích chập có một số tham số quan trọng:
+
+\begin{itemize}
+  \item \textbf{Kernel size:} Kích thước của bộ lọc.
+  \item \textbf{Stride:} Số pixel kernel dịch chuyển sau mỗi lần tính toán.
+  \item \textbf{Padding:} Phần pixel được thêm vào biên ảnh để điều
+    chỉnh kích thước đầu ra.
+  \item \textbf{Number of filters:} Số lượng kernel được sử dụng trong lớp.
+\end{itemize}
+
+Với ảnh đầu vào có chiều cao $H$, chiều rộng $W$, kernel có kích
+thước $K_H \times K_W$, padding $P$ và stride $S$, kích thước đầu ra
+được tính bằng:
+
+\[
+  H_{\text{out}} = \left\lfloor \frac{H+2P-K_H}{S} \right\rfloor + 1
+\]
+
+\[
+  W_{\text{out}} = \left\lfloor \frac{W+2P-K_W}{S} \right\rfloor + 1
+\]
+
+Nếu lớp tích chập sử dụng $C_{\text{out}}$ kernel, đầu ra sẽ có
+$C_{\text{out}}$ feature map.
+
+\subsubsection{Feature map và số lượng kênh}
+
+Feature map là kết quả thu được sau khi áp dụng một kernel lên dữ liệu đầu vào.
+
+Một lớp tích chập thường sử dụng nhiều kernel khác nhau. Mỗi kernel
+có thể học một loại đặc trưng khác nhau, vì vậy đầu ra của lớp có
+nhiều feature map. Số lượng feature map đầu ra chính là số kênh đầu
+ra (output channels) của lớp tích chập.
+
+Đối với ảnh MNIST, ảnh đầu vào là ảnh xám nên chỉ có một kênh. Tuy
+nhiên, sau lớp tích chập đầu tiên, dữ liệu có thể được biểu diễn bằng
+nhiều kênh đặc trưng. Điều này cho phép mạng học nhiều dạng đặc trưng
+khác nhau từ cùng một ảnh đầu vào.
+
+\subsubsection{Hàm kích hoạt trong CNN}
+
+Sau phép tích chập, hàm kích hoạt thường được áp dụng để đưa tính phi
+tuyến vào mạng. ReLU là một trong những hàm kích hoạt được sử dụng phổ biến:
+
+\[
+  \operatorname{ReLU}(x)=\max(0,x)
+\]
+
+Việc kết hợp phép tích chập và hàm kích hoạt cho phép mạng học các
+đặc trưng phức tạp hơn thông qua nhiều lớp liên tiếp.
+
+\subsubsection{Pooling}
+
+Pooling là thao tác giảm kích thước không gian của feature map nhằm
+giảm lượng dữ liệu cần xử lý và giúp mạng tập trung vào những đặc
+trưng quan trọng.
+
+Một phương pháp phổ biến là Max Pooling. Với vùng pooling có kích
+thước $2 \times 2$, Max Pooling lựa chọn giá trị lớn nhất trong mỗi vùng:
+
+\[
+  Y(i,j) = \max_{\substack{0 \leq m < 2 \\ 0 \leq n < 2}} X(2i+m,2j+n)
+\]
+
+Nếu sử dụng cửa sổ $2 \times 2$ và stride bằng 2, chiều cao và chiều
+rộng của feature map sẽ giảm một nửa trong trường hợp kích thước đầu
+vào phù hợp.
+
+Pooling không thực hiện việc học trọng số như lớp tích chập. Thay vào
+đó, nó thực hiện một phép tổng hợp trên các vùng dữ liệu.
+
+\subsubsection{Lớp kết nối đầy đủ và phân loại}
+
+Sau khi các lớp tích chập và pooling trích xuất đặc trưng, các
+feature map có thể được trải phẳng thành một vector đặc trưng. Vector
+này được đưa vào một hoặc nhiều lớp kết nối đầy đủ để thực hiện phân loại.
+
+Đối với bài toán MNIST, lớp đầu ra có mười neuron, tương ứng với mười
+lớp chữ số từ 0 đến 9. Hàm Softmax có thể được sử dụng để chuyển các
+giá trị đầu ra thành xác suất dự đoán cho từng lớp.
+
+\subsubsection{Ưu điểm của CNN đối với dữ liệu hình ảnh}
+
+CNN có một số đặc điểm khiến kiến trúc này phù hợp với bài toán nhận
+dạng hình ảnh:
+
+\begin{itemize}
+  \item \textbf{Kết nối cục bộ (Local Connectivity):} Mỗi kernel chỉ
+    xử lý một vùng nhỏ của ảnh tại một thời điểm, giúp khai thác mối
+    quan hệ giữa các pixel lân cận.
+  \item \textbf{Chia sẻ trọng số (Weight Sharing):} Cùng một kernel
+    được sử dụng tại nhiều vị trí khác nhau của ảnh. Điều này giúp
+    giảm số lượng tham số so với việc sử dụng các kết nối độc lập cho
+    từng vị trí.
+  \item \textbf{Trích xuất đặc trưng theo cấp độ:} Các lớp tích chập
+    liên tiếp có thể học những đặc trưng từ đơn giản đến phức tạp hơn.
+  \item \textbf{Giữ lại thông tin không gian:} Trong các lớp tích
+    chập, dữ liệu vẫn được biểu diễn dưới dạng các feature map có
+    chiều cao và chiều rộng, nhờ đó cấu trúc không gian của ảnh được
+    khai thác trực tiếp.
+\end{itemize}
+
+Tuy nhiên, CNN cũng có những hạn chế như kiến trúc phức tạp hơn, yêu
+cầu lựa chọn các tham số kiến trúc phù hợp và có thể cần nhiều tài
+nguyên tính toán hơn tùy theo quy mô mô hình.
+
+\subsection{Quá trình huấn luyện mạng nơ-ron}
+
+\subsubsection{Học có giám sát}
+
+Đề tài sử dụng phương pháp học có giám sát (Supervised Learning).
+Trong học có giám sát, mô hình được huấn luyện bằng các cặp dữ liệu
+gồm đầu vào và nhãn tương ứng.
+
+Với bài toán MNIST, mỗi mẫu dữ liệu bao gồm ảnh chữ số viết tay là dữ
+liệu đầu vào $\mathbf{x}$ và nhãn chữ số tương ứng là giá trị mục tiêu $y$.
+
+Mục tiêu của mô hình là học một hàm ánh xạ:
+
+\[
+  f_{\theta}(\mathbf{x}) \rightarrow \hat{y}
+\]
+
+Trong đó $\theta$ đại diện cho các tham số của mô hình, bao gồm trọng
+số và bias; $\hat{y}$ là kết quả dự đoán.
+
+Thông qua quá trình huấn luyện trên nhiều mẫu dữ liệu, mô hình điều
+chỉnh các tham số để giảm sai lệch giữa kết quả dự đoán và nhãn thực tế.
+
+\subsubsection{Hàm mất mát}
+
+Hàm mất mát (Loss Function) đo lường mức độ khác biệt giữa kết quả dự
+đoán của mô hình và nhãn thực tế.
+
+Đối với bài toán phân loại nhiều lớp, một hàm mất mát phổ biến là
+Cross-Entropy Loss. Với một mẫu dữ liệu có nhãn đúng là $y$, hàm mất
+mát được biểu diễn:
+
+\[
+  L = -\log(p_y)
+\]
+
+Trong đó $p_y$ là xác suất mà mô hình dự đoán cho lớp đúng.
+
+Nếu mô hình gán xác suất cao cho lớp đúng, giá trị mất mát sẽ nhỏ.
+Ngược lại, nếu xác suất dành cho lớp đúng thấp, giá trị mất mát sẽ lớn.
+
+Với một batch gồm $N$ mẫu, hàm mất mát trung bình được tính:
+
+\[
+  L_{\text{batch}} = -\frac{1}{N}\sum_{i=1}^{N}\log(p_{i,y_i})
+\]
+
+Trong đó $p_{i,y_i}$ là xác suất dự đoán cho nhãn đúng của mẫu thứ $i$.
+
+\subsubsection{Lan truyền ngược}
+
+Lan truyền ngược (Backpropagation) là thuật toán tính gradient của
+hàm mất mát đối với các tham số trong mạng nơ-ron.
+
+Gradient cho biết mức độ thay đổi của hàm mất mát khi một tham số
+thay đổi. Thông tin này được sử dụng để điều chỉnh trọng số và bias
+nhằm giảm hàm mất mát.
+
+Với tham số $\theta$, gradient được biểu diễn:
+
+\[
+  \nabla_{\theta}L = \frac{\partial L}{\partial \theta}
+\]
+
+Backpropagation sử dụng quy tắc dây chuyền (Chain Rule) để truyền
+thông tin gradient từ lớp đầu ra ngược về các lớp trước đó.
+
+\subsubsection{Gradient Descent}
+
+Sau khi tính gradient, thuật toán tối ưu sử dụng thông tin này để cập
+nhật tham số của mô hình. Một quy tắc cập nhật cơ bản là Gradient Descent:
+
+\[
+  \theta_{t+1} = \theta_t - \eta \nabla_{\theta}L
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $\theta_t$ là tham số tại bước cập nhật thứ $t$.
+  \item $\eta$ là learning rate.
+  \item $\nabla_{\theta}L$ là gradient của hàm mất mát theo tham số.
+\end{itemize}
+
+Learning rate quyết định độ lớn của bước cập nhật. Nếu giá trị này
+quá lớn, quá trình tối ưu có thể dao động hoặc không hội tụ. Nếu quá
+nhỏ, quá trình học có thể diễn ra chậm.
+
+Trong thực tế, có nhiều thuật toán tối ưu được phát triển từ Gradient
+Descent, chẳng hạn như SGD, Adam và Adadelta. Những thuật toán này có
+cách điều chỉnh bước cập nhật khác nhau.
+
+\subsubsection{Epoch và Batch}
+
+Trong quá trình huấn luyện, dữ liệu thường được chia thành các nhóm
+nhỏ gọi là batch. Một epoch là một lần mô hình đã xử lý toàn bộ tập
+dữ liệu huấn luyện.
+
+Nếu tập huấn luyện có $N$ mẫu và batch size là $B$, số batch trong
+một epoch xấp xỉ:
+
+\[
+  N_{\text{batches}} = \left\lceil \frac{N}{B} \right\rceil
+\]
+
+Việc chia dữ liệu thành batch giúp quá trình tính toán và cập nhật
+tham số được thực hiện theo từng nhóm mẫu thay vì phải xử lý toàn bộ
+tập dữ liệu trong một lần.
+
+\subsection{Các phương pháp đánh giá mô hình}
+
+\subsubsection{Accuracy}
+
+Accuracy là tỷ lệ giữa số lượng mẫu được dự đoán đúng và tổng số mẫu
+được đánh giá.
+
+\[
+  Accuracy = \frac{N_{\text{correct}}}{N_{\text{total}}}
+\]
+
+Trong đó $N_{\text{correct}}$ là số mẫu được phân loại đúng và
+$N_{\text{total}}$ là tổng số mẫu được đánh giá. Đối với MNIST,
+Accuracy cho biết tỷ lệ ảnh chữ số được mô hình nhận diện chính xác
+trên tổng số ảnh trong tập đánh giá.
+
+\subsubsection{Confusion Matrix}
+
+Ma trận nhầm lẫn (Confusion Matrix) thể hiện mối quan hệ giữa nhãn
+thực tế và nhãn dự đoán của mô hình.
+
+Với bài toán có mười lớp, ma trận nhầm lẫn có kích thước $10 \times 10$:
+
+\[
+  M \in \mathbb{N}^{10 \times 10}
+\]
+
+Phần tử $M_{i,j}$ biểu diễn số lượng mẫu có nhãn thực tế là lớp $i$
+nhưng được mô hình dự đoán thành lớp $j$.
+
+Các phần tử trên đường chéo chính biểu diễn số mẫu được phân loại
+đúng. Những phần tử nằm ngoài đường chéo chính biểu diễn các trường
+hợp phân loại nhầm. Thông qua ma trận nhầm lẫn, có thể xác định những
+cặp chữ số mà mô hình thường xuyên nhầm lẫn với nhau.
+
+\subsubsection{Loss}
+
+Giá trị Loss phản ánh mức độ sai lệch giữa dự đoán và nhãn thực tế
+theo hàm mất mát được lựa chọn. Trong quá trình huấn luyện, Loss
+thường được theo dõi qua từng epoch để quan sát quá trình tối ưu.
+
+Tuy nhiên, Accuracy và Loss phản ánh hai khía cạnh khác nhau.
+Accuracy chỉ quan tâm đến việc dự đoán đúng hay sai, trong khi Loss
+còn phản ánh mức độ tự tin của mô hình đối với dự đoán. Vì vậy, việc
+sử dụng đồng thời hai chỉ số giúp đánh giá mô hình toàn diện hơn.
+
+\subsection{Các nghiên cứu liên quan}
+
+Nhận diện chữ số viết tay trên MNIST là một bài toán được sử dụng
+rộng rãi để nghiên cứu và đánh giá các phương pháp học máy.
+
+LeCun, Cortes và Burges giới thiệu bộ dữ liệu MNIST nhằm cung cấp một
+tập dữ liệu tiêu chuẩn cho nghiên cứu nhận dạng chữ số viết tay
+\cite{lecun_mnist}. Bộ dữ liệu này đã trở thành một chuẩn tham chiếu
+phổ biến trong các nghiên cứu về nhận dạng mẫu.
+
+Trong lĩnh vực mạng nơ-ron tích chập, LeCun và cộng sự đã trình bày
+các kiến trúc CNN cho nhận dạng tài liệu và chữ số trong công trình
+về học dựa trên gradient \cite{lecun_1998}. Công trình này đặt nền
+tảng quan trọng cho việc sử dụng các phép tích chập và chia sẻ trọng
+số trong nhận dạng ảnh.
+
+Một nghiên cứu gần đây của Bangroo và cộng sự \cite{bangroo_2025}
+thực hiện so sánh mạng kết nối đầy đủ và mạng tích chập trên bộ dữ
+liệu MNIST. Nghiên cứu sử dụng hai hướng tiếp cận FCNN và CNN, đồng
+thời đánh giá kết quả thông qua độ chính xác, hàm mất mát, đường cong
+huấn luyện và ma trận nhầm lẫn.
+
+Theo kết quả được công bố trong nghiên cứu này, CNN đạt độ chính xác
+kiểm thử 99,08\%, trong khi FCNN đạt 97,58\%. Các tác giả cho rằng
+khả năng khai thác đặc trưng không gian cục bộ là một trong những
+nguyên nhân giúp CNN đạt kết quả tốt hơn trong bài toán nhận dạng chữ số.
+
+Tuy nhiên, nghiên cứu cũng có một điểm cần lưu ý về quy trình đánh
+giá: phần mô tả phương pháp cho biết tập kiểm thử được sử dụng như
+tập validation trong quá trình huấn luyện. Điều này có thể làm giảm
+tính độc lập của kết quả kiểm thử nếu kết quả trên tập này được dùng
+để theo dõi hoặc lựa chọn mô hình.
+
+Do đó, đề tài này sẽ giữ riêng tập kiểm thử MNIST và chỉ sử dụng tập
+đó trong giai đoạn đánh giá cuối cùng. Cách tổ chức này giúp kết quả
+đánh giá phản ánh khách quan hơn khả năng tổng quát hóa của mô hình
+đối với dữ liệu chưa được sử dụng trong quá trình phát triển mô hình.
+
+\subsection{Định hướng so sánh FCNN và CNN}
+
+Từ cơ sở lý thuyết và các nghiên cứu liên quan, đề tài tập trung so
+sánh hai kiến trúc FCNN và CNN trên cùng một bài toán phân loại ảnh MNIST.
+
+Sự khác biệt cốt lõi giữa hai mô hình nằm ở cách biểu diễn và xử lý
+dữ liệu đầu vào:
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh đặc điểm cơ bản của FCNN và CNN}
+  \label{tab:fcnn-cnn}
+  \begin{tabular}{|p{2.8cm}|p{5.1cm}|p{5.1cm}|}
+    \hline
+    \textbf{Tiêu chí} & \textbf{FCNN} & \textbf{CNN} \\
+    \hline
+    Đầu vào & Vector 784 đặc trưng & Tensor ảnh có cấu trúc không gian \\
+    \hline
+    Cơ chế chính & Kết nối đầy đủ giữa các lớp & Tích chập và chia sẻ
+    trọng số \\
+    \hline
+    Trích xuất đặc trưng & Học thông qua các lớp dense & Học đặc
+    trưng cục bộ qua kernel \\
+    \hline
+    Thông tin không gian & Không được khai thác trực tiếp sau khi
+    flatten & Được duy trì trong các feature map \\
+    \hline
+    Tham số & Có thể tăng nhanh theo số neuron giữa các lớp & Tích
+    chập chia sẻ trọng số trên nhiều vị trí \\
+    \hline
+    Vai trò trong đề tài & Mô hình nền để đối chiếu & Mô hình khai
+    thác cấu trúc không gian của ảnh \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Việc so sánh hai mô hình không chỉ nhằm xác định mô hình nào đạt
+Accuracy cao hơn, mà còn nhằm làm rõ ảnh hưởng của kiến trúc mạng đến
+khả năng học đặc trưng và phân loại ảnh.
+
+Trên cơ sở đó, các chương tiếp theo sẽ trình bày việc lựa chọn kiến
+trúc cụ thể, thiết lập thực nghiệm và đánh giá kết quả của hai mô hình.
 
 \newpage
 

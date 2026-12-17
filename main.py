@@ -51,6 +51,7 @@ def train(
             print(
                 f"Train Epoch: {epoch} [{batch_idx * len(data)}/{len(train_loader.dataset)} ({100.0 * batch_idx / len(train_loader):.0f}%)]\tLoss: {loss.item():.6f}"
             )
+            # exanmple: Train Epoch: 1 [640/60000 (1%)] Loss: 1.888199
             if args.dry_run:
                 break
 
@@ -98,7 +99,7 @@ def main():
     parser.add_argument(
         "--epochs",
         type=int,
-        default=2,
+        default=14,
         metavar="N",
         help="number of epochs to train (default: 14)",
     )
