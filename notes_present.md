@@ -7,6 +7,7 @@
 - cần có report Word/Latex khoảng 20 trang ở buổi cuối, lấy điểm giữa kỳ
 - cô bảo buổi cuối các nhóm tối đa 20 slide thôi
 - nếu có refer bài báo thì đưa hình vẽ, bảng biểu từ bài báo đó vào. cấm lạm dụng AI làm slide và gen text
+- cô bảo buổi 28/12 cô có lớp computer vision dạy bù, nên nếu nhóm nào không bận thì chuyển bớt sang hộ cô
 
 ## Nhóm 1
 
@@ -147,3 +148,10 @@ Cô hỏi:
 - accuracy của các em không thấp, mà là cao quá (CNN hơn 99%. cô bảo đề tài này MLP nó cũng đã 80% rồi). cô không chê, cô chỉ dặn.
 
 ## Nhóm phát hiện và phân loại động vật bằng SSD (single shot multibox detector): Nhật Minh, Minh Phương (bạn nữ)
+
+- Cô hỏi slide 11: cái alpha em chọn như thế nào? Thử giá trị khác thì có khác không?
+- Sao em lại ghi "alpha là trọng số cân bằng giữa 2 sai số (mặc định đặt alpha = 1)". Các em dịch bằng chatgpt à?
+- Cô bảo "alpha là cân bằng của 2 hàm loss". Alpha là 1 hyperparameter
+
+- Cô hỏi slide 13: giải thích cho cô đường màu đỏ trên hình vẽ là gì? (đường này nối từ khối "đầu vào x" sang một khối cộng nối tới đầu ra y). Bạn trả lời đây là đường nối tắt.
+- Cô bảo các em lại dùng chatgpt tạo hình ra phải không
