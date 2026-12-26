@@ -1,106 +1,139 @@
+"""Train, test và đánh giá MLP, SimpleCNN, LeNet-5 trên MNIST.
+
+Chạy: python evaluate.py
+"""
+
+import csv
+
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
-import seaborn as sns
 import torch
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     accuracy_score,
-    confusion_matrix,
-    precision_recall_fscore_support,
+    f1_score,
+    precision_score,
+    recall_score,
 )
+from torch import nn, optim
+from torch.utils.data import DataLoader, random_split
+from torchvision import datasets, transforms
 
 from cnn import SimpleCNN
 from lenet import LeNet5Modern
 from mlp import MLP
-from train import evaluate, get_dataloaders
+
+EPOCHS = 10
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-@torch.no_grad()
-def get_predictions(model, loader, device):
+def predict(model, loader):
+    """Trả về loss trung bình, nhãn thật và nhãn dự báo."""
     model.eval()
-    all_preds, all_labels = [], []
-    for x, y in loader:
-        x = x.to(device)
-        out = model(x)
-        preds = out.argmax(1).cpu().numpy()
-        all_preds.extend(preds)
-        all_labels.extend(y.numpy())
-    return np.array(all_labels), np.array(all_preds)
+    loss_sum, y_true, y_pred = 0.0, [], []
+    with torch.no_grad():
+        for x, y in loader:
+            out = model(x.to(DEVICE))
+            loss_sum += nn.functional.cross_entropy(
+                out, y.to(DEVICE), reduction="sum"
+            ).item()
+            y_true += y.tolist()
+            y_pred += out.argmax(1).tolist()
+    return loss_sum / len(y_true), y_true, y_pred
 
 
-def compute_metrics(y_true, y_pred):
-    acc = accuracy_score(y_true, y_pred)
-    p_macro, r_macro, f1_macro, _ = precision_recall_fscore_support(
-        y_true, y_pred, average="macro", zero_division=0
+def train(model, train_loader, val_loader):
+    optimizer = optim.Adadelta(model.parameters(), lr=1.0)
+    scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.7)
+    history = {"train_loss": [], "val_loss": [], "train_acc": [], "val_acc": []}
+
+    for epoch in range(1, EPOCHS + 1):
+        model.train()
+        loss_sum, correct, total = 0.0, 0, 0
+        for x, y in train_loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
+            optimizer.zero_grad()
+            out = model(x)
+            loss = nn.functional.cross_entropy(out, y)
+            loss.backward()
+            optimizer.step()
+            loss_sum += loss.item() * len(y)
+            correct += (out.argmax(1) == y).sum().item()
+            total += len(y)
+        scheduler.step()
+
+        val_loss, y_true, y_pred = predict(model, val_loader)
+        history["train_loss"].append(loss_sum / total)
+        history["train_acc"].append(correct / total)
+        history["val_loss"].append(val_loss)
+        history["val_acc"].append(accuracy_score(y_true, y_pred))
+        print(
+            f"  epoch {epoch}: train_acc={correct / total:.4f} "
+            f"val_acc={history['val_acc'][-1]:.4f}"
+        )
+    return history
+
+
+def main():
+    transform = transforms.Compose(
+        [transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))]
     )
-    p_weighted, r_weighted, f1_weighted, _ = precision_recall_fscore_support(
-        y_true, y_pred, average="weighted", zero_division=0
+    full_train = datasets.MNIST(
+        "./data", train=True, download=True, transform=transform
     )
-    cm = confusion_matrix(y_true, y_pred)
-    return {
-        "accuracy": acc,
-        "precision_macro": p_macro,
-        "recall_macro": r_macro,
-        "f1_macro": f1_macro,
-        "precision_weighted": p_weighted,
-        "recall_weighted": r_weighted,
-        "f1_weighted": f1_weighted,
-        "confusion_matrix": cm,
-    }
+    test_set = datasets.MNIST("./data", train=False, download=True, transform=transform)
+    train_set, val_set = random_split(
+        full_train, [50000, 10000], generator=torch.Generator().manual_seed(42)
+    )
+    val_loader = DataLoader(val_set, batch_size=1000)
+    test_loader = DataLoader(test_set, batch_size=1000)
 
+    models = {"MLP": MLP, "SimpleCNN": SimpleCNN, "LeNet-5": LeNet5Modern}
+    results, histories = {}, {}
 
-def plot_cm(cm, title, save_path):
-    plt.figure(figsize=(8, 6))
-    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
-    plt.title(title)
-    plt.xlabel("Predicted")
-    plt.ylabel("True")
-    plt.tight_layout()
-    plt.savefig(save_path, dpi=150)
-    plt.close()
+    for name, model_class in models.items():
+        print(name)
+        torch.manual_seed(1)
+        train_loader = DataLoader(train_set, batch_size=64, shuffle=True)
+        model = model_class().to(DEVICE)
+        histories[name] = train(model, train_loader, val_loader)
+
+        _, y_true, y_pred = predict(model, test_loader)
+        # precision, recall, F1: trung bình cộng của 10 lớp (macro)
+        results[name] = [
+            accuracy_score(y_true, y_pred),
+            precision_score(y_true, y_pred, average="macro"),
+            recall_score(y_true, y_pred, average="macro"),
+            f1_score(y_true, y_pred, average="macro"),
+        ]
+        ConfusionMatrixDisplay.from_predictions(y_true, y_pred, cmap="Blues")
+        plt.title(name)
+        plt.savefig(f"cm_{name}.png", dpi=150)
+        plt.close()
+
+    for key, label in [("loss", "Loss"), ("acc", "Accuracy")]:
+        fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
+        for ax, (name, h) in zip(axes, histories.items()):
+            ax.plot(range(1, EPOCHS + 1), h[f"train_{key}"], label="train")
+            ax.plot(range(1, EPOCHS + 1), h[f"val_{key}"], label="validation")
+            ax.set(title=name, xlabel="Epoch", ylabel=label)
+            ax.legend()
+        fig.tight_layout()
+        fig.savefig(f"{key}_curves.png", dpi=150)
+        plt.close(fig)
+
+    print(f"\n{'Model':<10} {'Accuracy':>9} {'Precision':>10} {'Recall':>8} {'F1':>8}")
+    for name, m in results.items():
+        print(f"{name:<10} {m[0]:>9.4f} {m[1]:>10.4f} {m[2]:>8.4f} {m[3]:>8.4f}")
+
+    with open("results.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Model", "Accuracy", "Precision", "Recall", "F1"])
+        for name, m in results.items():
+            writer.writerow([name] + [f"{v:.4f}" for v in m])
 
 
 if __name__ == "__main__":
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    _, _, test_loader = get_dataloaders(batch_size=64)
-
-    models = {
-        "MLP": MLP(),
-        "SimpleCNN": SimpleCNN(),
-        "LeNet5": LeNet5Modern(),
-    }
-
-    results = {}
-
-    for name, model in models.items():
-        model.load_state_dict(
-            torch.load(f"{name.lower()}_best.pth", map_location=device)
-        )
-        model.to(device)
-
-        y_true, y_pred = get_predictions(model, test_loader, device)
-        metrics = compute_metrics(y_true, y_pred)
-        results[name] = metrics
-
-        print(f"\n===== {name} =====")
-        print(f"Accuracy:          {metrics['accuracy']:.4f}")
-        print(f"Precision (macro): {metrics['precision_macro']:.4f}")
-        print(f"Recall (macro):    {metrics['recall_macro']:.4f}")
-        print(f"F1 (macro):        {metrics['f1_macro']:.4f}")
-        print(f"Precision (w):     {metrics['precision_weighted']:.4f}")
-        print(f"Recall (w):        {metrics['recall_weighted']:.4f}")
-        print(f"F1 (w):            {metrics['f1_weighted']:.4f}")
-
-        plot_cm(
-            metrics["confusion_matrix"],
-            f"{name} Confusion Matrix",
-            f"cm_{name.lower()}.png",
-        )
-
-    # Bảng so sánh tổng hợp
-    print("\n===== SUMMARY =====")
-    print(f"{'Model':<12}{'Acc':<8}{'P(macro)':<10}{'R(macro)':<10}{'F1(macro)':<10}")
-    for name, m in results.items():
-        print(
-            f"{name:<12}{m['accuracy']:<8.4f}{m['precision_macro']:<10.4f}"
-            f"{m['recall_macro']:<10.4f}{m['f1_macro']:<10.4f}"
-        )
+    main()
