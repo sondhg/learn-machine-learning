@@ -15,6 +15,23 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{caption}
+\usepackage{url}
+\usepackage{amssymb}
+
+% Số hình/bảng không kèm dấu chấm để trích dẫn trong câu; dấu chấm
+% nằm ở chú thích
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\captionsetup[figure]{labelsep=period}
+\captionsetup[table]{labelsep=period}
+
+\newcommand{\chuong}[2]{%
+  \newpage
+  \section*{CHƯƠNG #1. #2}
+  \phantomsection
+  \addcontentsline{toc}{section}{\numberline{}CHƯƠNG #1. #2}
+  \setcounter{section}{#1}\setcounter{subsection}{0}
+\setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}}
 
 \begin{document}
 
@@ -23,10 +40,8 @@
   \textbf{\fontsize{15pt}{0pt}\selectfont ĐẠI HỌC BÁCH KHOA HÀ NỘI}
   \vspace{0.5cm}
 
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=2cm,height=3cm]{logoBK.png}
-  \end{figure}
+  \IfFileExists{logoBK.png}{%
+  \includegraphics[width=2cm,height=3cm]{logoBK.png}}{\vspace{3cm}}
 
   \vspace{48pt}
   \fontsize{25pt}{0pt}\fontfamily{qag}\selectfont
@@ -69,7 +84,8 @@
 \newpage
 \section*{LỜI CẢM ƠN}
 \thispagestyle{empty}
-Nhóm chúng tôi xin trân trọng cảm ơn cô Trần Thị Thảo đã hướng dẫn và cung cấp kiến thức nền tảng về Học máy, giúp nhóm hoàn thành bài tập lớn này.
+Nhóm chúng tôi xin trân trọng cảm ơn cô Trần Thị Thảo đã hướng dẫn và
+cung cấp kiến thức nền tảng về Học máy, giúp nhóm hoàn thành bài tập lớn này.
 
 \vspace{6pt}
 \hspace{7cm}Hà Nội, ngày 25 tháng 12 năm 2026
@@ -78,12 +94,21 @@ Nhóm chúng tôi xin trân trọng cảm ơn cô Trần Thị Thảo đã hư�
 
 \vspace{2cm}
 \hspace{9.25cm}\textbf{Đinh Hoàng Sơn}
+
 \hspace{9.25cm}\textbf{Nguyễn Minh Hoàng}
 
 \newpage
 
 \section*{TÓM TẮT BÁO CÁO}
-Bài báo cáo xây dựng và so sánh ba mô hình neural network trên bộ dữ liệu MNIST: FCNN, Compact CNN với hai lớp tích chập và LeNet-5-style. Các mô hình được huấn luyện trong cùng điều kiện, dùng train/validation/test split cố định và seed cố định. Kết quả được đánh giá bằng accuracy, macro precision, macro recall, macro F1-score, confusion matrix, số lượng tham số, MACs và thời gian huấn luyện.
+Báo cáo trình bày việc xây dựng, huấn luyện và so sánh ba mạng nơ-ron
+cho bài toán nhận dạng chữ số viết tay trên bộ dữ liệu MNIST: mạng
+kết nối đầy đủ (MLP), một mạng tích chập hai lớp (SimpleCNN) và
+LeNet-5 phiên bản hiện đại hóa. Ba mô hình dùng chung dữ liệu và quy
+trình huấn luyện (Adadelta kết hợp StepLR, 10 epoch), được đánh giá
+bằng accuracy, precision, recall, F1-score và confusion matrix. Trên
+tập test, SimpleCNN đạt accuracy 99,30\%, LeNet-5 đạt 99,16\% và MLP
+đạt 98,37\%. LeNet-5 cho kết quả gần bằng SimpleCNN trong khi chỉ
+dùng khoảng một phần bảy số tham số.
 
 \cleardoublepage
 \tableofcontents
@@ -92,179 +117,346 @@ Bài báo cáo xây dựng và so sánh ba mô hình neural network trên bộ d
 
 \pagenumbering{roman}
 \section*{DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
-\phantomsection\addcontentsline{toc}{section}{\numberline{}DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT}
-\begin{tabular}{ll}
-  FCNN & Fully Connected Neural Network\\
+\phantomsection\addcontentsline{toc}{section}{\numberline{}DANH MỤC
+KÝ HIỆU VÀ CHỮ VIẾT TẮT}
+\begin{tabular}{lp{11cm}}
+  MLP & Multi-Layer Perceptron\\
   CNN & Convolutional Neural Network\\
   MNIST & Modified National Institute of Standards and Technology database\\
-  MACs & Multiply--Accumulate operations\\
   ReLU & Rectified Linear Unit\\
-  F1 & Harmonic mean of precision and recall\\
+  TP, FP, FN, TN & True/False Positive, False/True Negative\\
+  $\theta$, $\eta$ & Tham số mô hình, hệ số học\\
 \end{tabular}
 \newpage
 
 {\let\oldnumberline\numberline
-\renewcommand{\numberline}{Hình~\oldnumberline}
+  \renewcommand{\numberline}{Hình~\oldnumberline}
 \listoffigures}
 \phantomsection\addcontentsline{toc}{section}{\numberline{}DANH MỤC HÌNH VẼ}
 \newpage
 
 {\let\oldnumberline\numberline
-\renewcommand{\numberline}{Bảng~\oldnumberline}
+  \renewcommand{\numberline}{Bảng~\oldnumberline}
 \listoftables}
 \phantomsection\addcontentsline{toc}{section}{\numberline{}DANH MỤC BẢNG BIỂU}
 \newpage
 
 \pagenumbering{arabic}
-\section*{CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI}
-\phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI}
-\setcounter{section}{1}
-\setcounter{subsection}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\chuong{1}{GIỚI THIỆU}
+\subsection{Bối cảnh}
+Nhận dạng chữ số viết tay được ứng dụng trong đọc mã bưu chính, xử lý
+séc và số hóa biểu mẫu. Bộ dữ liệu MNIST là chuẩn so sánh phổ biến
+cho bài toán này \cite{lecun1998gradient}. LeNet-5 của LeCun và cộng
+sự là một trong những mạng tích chập đầu tiên chứng minh hiệu quả
+trên chữ số viết tay \cite{lecun1998gradient}. Các nghiên cứu gần đây
+vẫn dùng MNIST để so sánh mạng kết nối đầy đủ với mạng tích chập
+\cite{kumar2024comparative,bangroo2025comparative}.
 
-\subsection{Đặt vấn đề}
-Nhận dạng chữ số viết tay là bài toán phân loại ảnh cơ bản trong thị giác máy tính. Mỗi ảnh MNIST có kích thước 28$\times$28 pixel, chứa một chữ số từ 0 đến 9. Bài toán đòi hỏi mô hình trích xuất đặc trưng không gian và phân loại chính xác, đồng thời cung cấp đánh giá khách quan để so sánh các thiết kế mạng.
+\subsection{Phạm vi và đóng góp}
+Nhóm cài đặt ba mô hình bằng PyTorch \cite{paszke2019pytorch}, huấn
+luyện trong cùng điều kiện, đánh giá theo nhiều chỉ số và đối chiếu
+với công trình của Mughesh Kumar và cộng sự
+\cite{kumar2024comparative}, vốn khảo sát cùng ba loại kiến trúc.
 
-\subsection{Mục tiêu}
-Báo cáo có hai mục tiêu so sánh:
+\chuong{2}{ĐẶT VẤN ĐỀ}
+\subsection{Phát biểu bài toán}
+Cho ảnh xám $x \in \mathbb{R}^{1\times 28\times 28}$, cần xây dựng
+hàm $f_\theta$ gán ảnh vào một trong $K=10$ lớp $y\in\{0,\dots,9\}$.
+Tham số $\theta$ được học từ tập huấn luyện bằng cách cực tiểu hóa
+hàm mất mát, và mô hình được đánh giá trên tập test không dùng để cập
+nhật tham số.
+
+\subsection{Câu hỏi nghiên cứu}
 \begin{enumerate}
-  \item So sánh FCNN và CNN ít lớp để kiểm tra ảnh hưởng của convolution và locality khi xử lý ảnh.
-  \item So sánh Compact CNN hai lớp với LeNet-5-style để đánh giá trade-off giữa độ sâu, số tham số, số phép tính và độ chính xác.
+  \item Việc khai thác cấu trúc không gian bằng tích chập cải thiện
+    kết quả bao nhiêu so với mạng kết nối đầy đủ?
+  \item Giữa hai mạng tích chập, mạng lớn hơn (SimpleCNN) có đem lại
+    lợi ích tương xứng với số tham số tăng thêm so với LeNet-5 không?
 \end{enumerate}
 
-\subsection{Bộ dữ liệu MNIST}
-MNIST gồm 60.000 ảnh train và 10.000 ảnh test, theo thang mức xám. Trong thí nghiệm, 60.000 ảnh train được chia ngẫu nhiên thành 54.000 ảnh training và 6.000 ảnh validation bằng seed 42. 10.000 ảnh test gốc chỉ được dùng để đánh giá cuối cùng. Mỗi ảnh gốc 28$\times$28 được thêm padding 2 pixel ở mỗi phía để trở thành 32$\times$32, đúng quy ước input của LeNet-5, sau đó được chuẩn hóa bằng mean 0.1307 và standard deviation 0.3081.
+\subsection{Yêu cầu đánh giá}
+Mỗi mô hình được báo cáo kích thước đầu vào, kích thước kernel (patch
+size), số tham số, accuracy, precision, recall và F1-score.
+
+\chuong{3}{CƠ SỞ LÝ THUYẾT}
+\subsection{Mạng kết nối đầy đủ}
+Mỗi lớp của MLP thực hiện biến đổi affine rồi áp dụng hàm kích hoạt:
+\begin{equation}
+  a^{(l)} = \sigma\!\left(W^{(l)}a^{(l-1)}+b^{(l)}\right), \qquad
+  \sigma(z)=\mathrm{ReLU}(z)=\max(0,z).
+\end{equation}
+Ảnh phải được trải phẳng thành vector 784 chiều, do đó quan hệ lân
+cận giữa các pixel không được mô hình hóa trực tiếp.
+
+\subsection{Mạng tích chập}
+Lớp tích chập dùng kernel nhỏ trượt trên ảnh, nhờ đó có kết nối cục
+bộ và chia sẻ trọng số \cite{lecun1998gradient}. Với đầu vào cạnh
+$W$, kernel $K$, padding $P$ và stride $S$, cạnh đầu ra là
+\begin{equation}
+  W_{out} = \left\lfloor \frac{W-K+2P}{S} \right\rfloor + 1.
+\end{equation}
+Lớp max pooling $2\times2$ giữ giá trị lớn nhất trong mỗi vùng, giảm
+một nửa mỗi chiều không gian.
+
+\subsection{Hàm mất mát và chống quá khớp}
+Đầu ra $z\in\mathbb{R}^{10}$ được đổi thành xác suất bằng softmax và
+tối ưu theo cross-entropy trên $N$ mẫu:
+\begin{equation}
+  p_{i,k}=\frac{e^{z_{i,k}}}{\sum_{j=1}^{10}e^{z_{i,j}}}, \qquad
+  \mathcal{L}=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,y_i}.
+\end{equation}
+Dropout tắt ngẫu nhiên một phần nơ-ron khi huấn luyện để hạn chế quá
+khớp \cite{srivastava2014dropout}.
+
+\subsection{Thuật toán tối ưu}
+Adadelta \cite{zeiler2012adadelta} điều chỉnh bước cập nhật theo
+trung bình trượt của bình phương gradient $g_t$ và bình phương bước
+cập nhật trước đó:
+\begin{align}
+  E[g^2]_t &= \rho E[g^2]_{t-1} + (1-\rho)g_t^2,\\
+  \Delta\theta_t &=
+  -\frac{\sqrt{E[\Delta\theta^2]_{t-1}+\epsilon}}{\sqrt{E[g^2]_t+\epsilon}}\,g_t,\\
+  E[\Delta\theta^2]_t &= \rho E[\Delta\theta^2]_{t-1} +
+  (1-\rho)\Delta\theta_t^2,\\
+  \theta_{t+1} &= \theta_t + \eta\,\Delta\theta_t.
+\end{align}
+StepLR giảm hệ số học sau mỗi epoch $e$ theo $\eta_e=\eta_0\gamma^{\,e-1}$.
 
 \subsection{Các chỉ số đánh giá}
-Accuracy là tỷ lệ dự đoán đúng. Precision, recall và F1-score được tính theo từng lớp rồi lấy macro average, tức trung bình đồng đều giữa 10 chữ số. Công thức:
-\begin{align}
-Accuracy &= \frac{TP+TN}{TP+TN+FP+FN},\\
-Precision &= \frac{TP}{TP+FP},\qquad Recall=\frac{TP}{TP+FN},\\
-F1 &= 2\frac{Precision\cdot Recall}{Precision+Recall}.
-\end{align}
+Confusion matrix $M$ có phần tử $M_{ij}$ là số mẫu thuộc lớp $i$ được
+dự đoán là lớp $j$. Accuracy là tỷ lệ dự đoán đúng trên toàn bộ $N$ mẫu:
+\begin{equation}
+  \mathrm{Accuracy}=\frac{1}{N}\sum_{k=0}^{9}M_{kk}.
+\end{equation}
+Với bài toán nhiều lớp, mỗi lớp $k$ lần lượt được xem là positive và
+các lớp còn lại là negative \cite{khanh2020metric}:
+\begin{equation}
+  P_k=\frac{TP_k}{TP_k+FP_k},\quad R_k=\frac{TP_k}{TP_k+FN_k},\quad
+  F1_k=\frac{2P_kR_k}{P_k+R_k}.
+\end{equation}
+Giá trị chung là trung bình đều trên 10 lớp (macro average), ví dụ
+$F1=\frac{1}{10}\sum_{k}F1_k$.
 
-\newpage
-\section*{CHƯƠNG 2. CÁC MÔ HÌNH VÀ PHƯƠNG PHÁP THỰC NGHIỆM}
-\phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 2. CÁC MÔ HÌNH VÀ PHƯƠNG PHÁP THỰC NGHIỆM}
-\setcounter{section}{2}
-\setcounter{subsection}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
+\chuong{4}{PHƯƠNG PHÁP THỰC HIỆN}
+\subsection{Dữ liệu và tiền xử lý}
+MNIST gồm 60.000 ảnh huấn luyện và 10.000 ảnh test, kích thước
+$28\times28$. Tập huấn luyện được chia thành 50.000 ảnh train và
+10.000 ảnh validation với seed 42. Ảnh được đưa về khoảng $[0,1]$ rồi
+chuẩn hóa với trung bình 0,1307 và độ lệch chuẩn 0,3081. Cả ba mô
+hình nhận cùng đầu vào $1\times28\times28$.
 
-\subsection{FCNN}
-FCNN flatten ảnh 1$\times$32$\times$32 thành vector 1024 chiều, sau đó đi qua các fully connected layers 1024--128--64--10, có ReLU và Dropout. Mô hình không sử dụng convolution nên không khai thác trực tiếp cấu trúc không gian của ảnh.
-
-\subsection{Compact CNN hai lớp tích chập}
-Compact CNN gồm 8 filter kích thước 3$\times$3 rồi 16 filter kích thước 3$\times$3, ReLU và hai lớp pooling 2$\times$2. Sau khi feature map còn 16$\times$8$\times$8, mô hình dùng fully connected 32--10. Hai convolution layers giữ dữ liệu 2D trước khi flatten. Đây là mô hình cơ sở dùng để so sánh trực tiếp với FCNN.
-
-\subsection{LeNet-5-style}
-LeNet-5-style bám cấu trúc LeNet-5 kinh điển gồm convolution 1--6--16 với kernel 5$\times$5, average pooling, và fully connected 120--84--10. MNIST được padding từ 28$\times$28 lên 32$\times$32 để bám input convention của LeNet-5. Cấu trúc theo bố cục truyền thống của LeNet nhưng bớt khối nặng so với các mạng hiện đại. Mô hình phổ biến, dễ giải thích và phù hợp MNIST.
-
-\subsection{Thiết lập huấn luyện công bằng}
-Ba mô hình dùng cùng dữ liệu, seed 42, Adam learning rate 0.001, batch size 128, 10 epochs và cross-entropy loss. Adam được giữ giống nhau để sai khác kết quả chủ yếu đến từ kiến trúc. Code xác định GPU CUDA tự động nếu sẵn có; nếu không, dùng CPU.
-
-\subsection{Quy trình thực nghiệm}
-Code Python thực hiện: tải MNIST, chia train/validation/test, khởi tạo mô hình, huấn luyện, đánh giá validation theo từng epoch, đánh giá test một lần duy nhất, lưu checkpoint, tạo confusion matrix và biểu đồ learning curve. Kết quả được lưu trong output/results.csv và output/results.json để tránh nhập tay.
-
-\newpage
-\section*{CHƯƠNG 3. KẾT QUẢ THỰC NGHIỆM}
-\phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 3. KẾT QUẢ THỰC NGHIỆM}
-\setcounter{section}{3}
-\setcounter{subsection}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
-
-\subsection{Bảng so sánh tổng hợp}
-Kết quả test set được sinh trực tiếp bởi code. Các giá trị số phần trăm lấy từ output/results.csv.
-
+\subsection{Kiến trúc các mô hình}
+Bảng \ref{tab:arch} tóm tắt ba kiến trúc. Ký hiệu C$n$($k$) là lớp
+tích chập $n$ kênh, kernel $k\times k$; MP là max pooling $2\times2$;
+FC là lớp kết nối đầy đủ. ReLU được dùng sau mọi lớp ẩn.
 \begin{table}[H]
-\centering
-\caption{So sánh hiệu quả và chi phí của ba mô hình}
-\begin{tabular}{lccccccccc}
-\toprule
-Mô hình & Input size & Tham số & MACs & Thời gian & Accuracy & Precision & Recall & F1-score\\
-\midrule
-FCNN & 1$\times$32$\times$32 & 140.106 & 139.904 & 58,19 s & 97,85\% & 97,85\% & 97,83\% & 97,83\%\\
-Compact CNN & 1$\times$32$\times$32 & 34.378 & 401.728 & 56,47 s & 98,69\% & 98,69\% & 98,68\% & 98,68\%\\
-LeNet-5 & 1$\times$32$\times$32 & 61.706 & 826.920 & 55,80 s & 99,03\% & 99,02\% & 99,02\% & 99,02\%\\
-\bottomrule
-\end{tabular}
+  \centering
+  \caption{Kiến trúc và số tham số của ba mô hình}\label{tab:arch}
+  \small
+  \begin{tabular}{llcr}
+    \toprule
+    Mô hình & Cấu trúc & Patch size & Tham số\\
+    \midrule
+    MLP & FC512, Dropout 0,2, FC256, FC10 & -- & 535.818\\
+    SimpleCNN & C32(3), MP, C64(3), MP, FC128, Dropout 0,5, FC10 &
+    $3\times3$ & 421.642\\
+    LeNet-5 & C6(5), MP, C16(5), MP, FC120, FC84, FC10 & $5\times5$ & 61.706\\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-Sau 10 epoch, LeNet-5 đạt Accuracy cao nhất: 99,03%. Compact CNN đạt 98,69% với chỉ 34.378 tham số, ít hơn LeNet-5 khoảng 44%. FCNN đạt 97,85% nhưng dùng 140.106 tham số, cho thấy mạng fully connected không hiệu quả nhất cho bài toán ảnh dù model không quá lớn.
+SimpleCNN dùng padding 1 ở cả hai lớp tích chập, nên kích thước đặc
+trưng là $28\rightarrow14\rightarrow7$ và vector trước lớp FC có
+$64\times7\times7=3136$ phần tử.
 
-\subsection{Biểu đồ learning curve}
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{output/learning_curves.png}
-\caption{Training loss và training accuracy theo epoch}
-\end{figure}
+LeNet-5 trong đề tài là phiên bản hiện đại hóa của mạng gốc
+\cite{lecun1998gradient}: dùng ReLU và max pooling thay cho hàm kích
+hoạt kiểu sigmoid và lớp subsampling, nối đầy đủ giữa hai tầng đặc
+trưng, đầu ra softmax. Lớp tích chập đầu dùng padding 2 trên ảnh
+$28\times28$, tương đương đầu vào $32\times32$ của mạng gốc; kích
+thước đặc trưng là $28\rightarrow14\rightarrow10\rightarrow5$.
 
-\subsection{Biểu đồ so sánh metric}
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{output/metric_comparison.png}
-\caption{Accuracy, precision, recall và F1-score trên test set}
-\end{figure}
+\subsection{Thiết lập huấn luyện}
+\begin{table}[H]
+  \centering
+  \caption{Cấu hình huấn luyện chung}\label{tab:config}
+  \begin{tabular}{ll}
+    \toprule
+    Thành phần & Giá trị\\
+    \midrule
+    Hàm mất mát & Cross-entropy\\
+    Bộ tối ưu & Adadelta, $\eta_0=1{,}0$\\
+    Lịch hệ số học & StepLR, step size 1, $\gamma=0{,}7$\\
+    Batch size & 64\\
+    Số epoch & 10\\
+    Seed khởi tạo & 1\\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\subsection{Confusion matrix}
-Hàng biểu diễn nhãn thực tế; cột biểu diễn nhãn được mô hình dự đoán.
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.55\textwidth]{output/confusion_matrix_FCNN.png}
-\caption{Confusion matrix của FCNN}
-\end{figure}
+\subsection{Quy trình thực nghiệm}
+Với mỗi mô hình, chương trình \texttt{evaluate.py} thực hiện: khởi
+tạo với seed cố định; huấn luyện 10 epoch; ghi loss và accuracy trên
+tập train và validation sau mỗi epoch; đánh giá mô hình thu được sau
+epoch 10 trên tập test; tính các chỉ số bằng scikit-learn và vẽ
+confusion matrix.
 
+\chuong{5}{ĐÁNH GIÁ}
+\subsection{Quá trình huấn luyện}
 \begin{figure}[H]
-\centering
-\includegraphics[width=0.55\textwidth]{output/confusion_matrix_CompactCNN.png}
-\caption{Confusion matrix của Compact CNN}
+  \centering
+  \includegraphics[width=\textwidth]{loss_curves.png}
+  \caption{Loss trên tập train và validation}\label{fig:loss}
 \end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{acc_curves.png}
+  \caption{Accuracy trên tập train và validation}\label{fig:acc}
+\end{figure}
+Hình \ref{fig:loss} và \ref{fig:acc} cho thấy chỉ số trên tập
+validation gần như đi ngang từ khoảng epoch 6, tức 10 epoch là đủ với
+cấu hình này. Ở epoch 10, khoảng cách accuracy giữa train và
+validation là 1,56 điểm phần trăm với MLP (99,69\% và 98,13\%), 0,80
+với LeNet-5 (99,83\% và 99,03\%) và 0,53 với SimpleCNN (99,55\% và
+99,02\%). Như vậy MLP quá khớp rõ nhất.
 
+\subsection{Kết quả trên tập test}
+\begin{table}[H]
+  \centering
+  \caption{Kết quả của ba mô hình trên 10.000 ảnh test}\label{tab:result}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Mô hình & Input size & Accuracy & Precision & Recall & F1-score &
+    Số ảnh sai\\
+    \midrule
+    MLP & $28\times28$ & 98,37\% & 98,36\% & 98,36\% & 98,36\% & 163\\
+    SimpleCNN & $28\times28$ & \textbf{99,30\%} & \textbf{99,29\%} &
+    \textbf{99,29\%} & \textbf{99,29\%} & \textbf{70}\\
+    LeNet-5 & $28\times28$ & 99,16\% & 99,15\% & 99,15\% & 99,15\% & 84\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Precision, recall và F1-score gần bằng accuracy, phù hợp với việc các
+lớp của tập test khá cân bằng (892 đến 1.135 ảnh mỗi lớp).
+
+\begin{table}[H]
+  \centering
+  \caption{F1-score theo từng chữ số (\%)}\label{tab:class}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccccccc}
+    \toprule
+    Mô hình & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+    \midrule
+    MLP & 98,83 & 99,12 & 98,54 & 98,28 & 97,97 & 98,43 & 98,59 &
+    98,20 & 98,04 & 97,62\\
+    SimpleCNN & 99,49 & 99,74 & 99,42 & 99,31 & 99,39 & 99,05 & 99,53
+    & 99,17 & 98,97 & 98,86\\
+    LeNet-5 & 99,39 & 99,56 & 99,27 & 99,16 & 99,54 & 98,66 & 99,16 &
+    98,98 & 98,87 & 98,91\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Phân tích confusion matrix}
 \begin{figure}[H]
-\centering
-\includegraphics[width=0.55\textwidth]{output/confusion_matrix_LeNet5.png}
-\caption{Confusion matrix của LeNet-5-style}
+  \centering
+  \begin{minipage}{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{cm_MLP.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{cm_SimpleCNN.png}
+  \end{minipage}\\[6pt]
+  \begin{minipage}{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{cm_LeNet-5.png}
+  \end{minipage}
+  \caption{Confusion matrix của ba mô hình trên tập test}\label{fig:cm}
 \end{figure}
+Hình \ref{fig:cm} cho thấy lỗi nhiều nhất của MLP là chữ số 9 bị nhận
+thành 4 (11 ảnh). SimpleCNN nhầm nhiều nhất 7 thành 2 (6 ảnh). Lỗi
+của LeNet-5 phân tán, mỗi cặp không quá 5 ảnh (5 thành 3, 6 thành 5,
+7 thành 2). Chữ số 9 có F1-score thấp nhất ở MLP và SimpleCNN, còn
+LeNet-5 thấp nhất ở chữ số 5.
+
+\subsection{Thảo luận}
+\textbf{Tích chập so với kết nối đầy đủ.} So với MLP, SimpleCNN giảm
+số ảnh sai từ 163 xuống 70 và LeNet-5 xuống 84, dù cả hai có ít tham
+số hơn. Kết quả phù hợp với giả thuyết rằng kết nối cục bộ và chia sẻ
+trọng số giúp khai thác tốt cấu trúc ảnh.
+
+\textbf{SimpleCNN so với LeNet-5.} SimpleCNN đúng nhiều hơn 14 ảnh
+(0,14 điểm phần trăm) nhưng dùng số tham số gấp khoảng 6,8 lần. Nếu
+ưu tiên độ chính xác thì chọn SimpleCNN; nếu giới hạn bộ nhớ thì
+LeNet-5 phù hợp hơn. Do hai mạng khác nhau đồng thời về số kênh,
+kernel và dropout, thí nghiệm không tách được ảnh hưởng của từng yếu tố.
+
+\subsection{Đối chiếu với công trình tham chiếu}
+\begin{table}[H]
+  \centering
+  \caption{Đối chiếu với kết quả của Mughesh Kumar và cộng sự
+  \cite{kumar2024comparative}}\label{tab:ref}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{Tham số} & \multicolumn{2}{c}{Test accuracy}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Mô hình & Tham chiếu & Đề tài & Tham chiếu & Đề tài\\
+    \midrule
+    MLP & 52.842 & 535.818 & 95,63\% & 98,37\%\\
+    SimpleCNN & 421.642 & 421.642 & 99,15\% & 99,30\%\\
+    LeNet-5 & 44.426 & 61.706 & 98,85\% & 99,16\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Thứ hạng trên tập test giống nhau ở hai công trình: SimpleCNN,
+LeNet-5, rồi MLP. Kết quả của đề tài cao hơn ở cả ba mô hình, nhưng
+kiến trúc (đặc biệt là MLP) và thiết lập huấn luyện khác nhau nên
+không thể quy chênh lệch cho một nguyên nhân cụ thể. Công trình tham
+chiếu chỉ công bố accuracy, do đó không đối chiếu được precision,
+recall và F1-score. Ngoài ra, phần kết luận của công trình này nêu
+LeNet-5 có accuracy cao nhất, chưa thống nhất với bảng số liệu của
+chính bài báo.
+
+\subsection{Hạn chế}
+\begin{itemize}
+  \item Kết quả lấy từ một lần chạy với một seed, nên chênh lệch nhỏ
+    giữa SimpleCNN và LeNet-5 chưa đủ để kết luận chắc chắn.
+  \item Cấu hình huấn luyện được chọn sau một số thử nghiệm, trong đó
+    kết quả test đã được quan sát; vì vậy số liệu test có thể hơi lạc quan.
+  \item Chưa đánh giá với dữ liệu nhiễu, ảnh bị biến dạng hoặc dữ
+    liệu ngoài MNIST.
+\end{itemize}
+
+\chuong{6}{KẾT LUẬN}
+\subsection{Kết quả đạt được}
+Đề tài đã cài đặt và đánh giá ba mô hình trong cùng điều kiện. Hai
+mạng tích chập tốt hơn rõ rệt so với MLP. SimpleCNN đạt kết quả cao
+nhất (accuracy 99,30\%, F1-score 99,29\%), còn LeNet-5 đạt 99,16\%
+với số tham số nhỏ hơn nhiều, là lựa chọn cân bằng giữa độ chính xác
+và kích thước mô hình.
+
+\subsection{Hướng phát triển}
+Huấn luyện với nhiều seed và báo cáo trung bình kèm độ lệch chuẩn; bổ
+sung data augmentation (xoay, tịnh tiến); thử nghiệm riêng ảnh hưởng
+của dropout và kích thước kernel; đánh giá trên bộ dữ liệu khó hơn như EMNIST.
 
 \newpage
-\section*{CHƯƠNG 4. NHẬN XÉT VÀ KẾT LUẬN}
-\phantomsection
-\addcontentsline{toc}{section}{\numberline{}CHƯƠNG 4. NHẬN XÉT VÀ KẾT LUẬN}
-\setcounter{section}{4}
-\setcounter{subsection}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
-
-\subsection{So sánh FCNN và Compact CNN}
-CNN hai lớp dự kiến khai thác locality và weight sharing tốt hơn mạng fully connected. Từ confusion matrix cần phân tích lớp nào hay nhầm nhất; kết quả thực tế phải được lấy từ output thay vì chỉ dự đoán trước.
-
-\subsection{Compact CNN và LeNet-5}
-Câu hỏi trọng tâm không phải “nhiều lớp luôn tốt hơn” mà là cấu trúc nào mang lại tỷ lệ lợi ích/chi phí phù hợp. Thêm convolution hoặc fully connected layer có thể cải thiện biểu diễn đặc trưng, nhưng đồng thời tăng tham số, MACs, bộ nhớ và thời gian huấn luyện.
-
-\subsection{Trade-off}
-Với MNIST đơn giản, mô hình nổi tiếng hơn không nhất thiết phải thay đổi input convention để so sánh. Kết quả cho thấy Compact CNN đạt 98,69\% Accuracy với 34.378 tham số và 401.728 MACs. LeNet-5 đạt 99,03\% với 61.706 tham số và 826.920 MACs. Vì vậy, LeNet-5 đánh đổi 27.328 tham số và 425.192 MACs để cải thiện 0,34 điểm phần trăm Accuracy. FCNN đạt 97,85\% nhưng dùng 140.106 tham số.
-
-\subsection{Kết luận}
-Đề tài đã thực hiện ba mô hình với cùng seed, split và pipeline. Kết quả cuối cùng và hình/confusion matrix được sinh bởi main.py. Chưa kết luận mô hình nào “tốt nhất” tuyệt đối khi chưa chạy đủ epochs chính thức; tiêu chí phù hợp phụ thuộc không chỉ accuracy mà cả số tham số, MACs và thời gian inference/training.
-
 \phantomsection\addcontentsline{toc}{section}{\numberline{}TÀI LIỆU THAM KHẢO}
 \bibliography{citation}
 
 \newpage
+\sloppy
 \section*{PHỤ LỤC}
 \phantomsection\addcontentsline{toc}{section}{\numberline{}PHỤ LỤC}
+Mã nguồn gồm \texttt{mlp.py}, \texttt{cnn.py}, \texttt{lenet.py}
+(định nghĩa mô hình) và \texttt{evaluate.py} (huấn luyện và đánh
+giá). Lệnh chạy:
 
-Lệnh chạy đầy đủ:\\
-\texttt{uv run python main.py --epochs 10 --batch-size 128 --learning-rate 0.001 --seed 42}
+\texttt{uv run evaluate.py}
 
-Lệnh chạy nhanh:\\
-\texttt{uv run python main.py --dry-run}
-
-Thư mục output gồm checkpoint, results.csv, results.json, learning curves, metric comparison và ba confusion matrices.
+Đầu ra gồm confusion matrix của từng mô hình,
+\texttt{loss\_curves.png}, \texttt{acc\_curves.png} và \texttt{results.csv}.
 
 \end{document}
