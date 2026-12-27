@@ -1,8 +1,10 @@
 """Train, test và đánh giá MLP, SimpleCNN, LeNet-5 trên MNIST.
 
 Chạy: python evaluate.py
+Lưu model: python evaluate.py --save-model
 """
 
+import argparse
 import csv
 
 import matplotlib
@@ -25,7 +27,7 @@ from cnn import SimpleCNN
 from lenet import LeNet5Modern
 from mlp import MLP
 
-EPOCHS = 10
+EPOCHS = 15
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
@@ -77,6 +79,12 @@ def train(model, train_loader, val_loader):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--save-model", action="store_true", help="lưu trọng số của 3 model"
+    )
+    args = parser.parse_args()
+
     transform = transforms.Compose(
         [transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))]
     )
@@ -99,6 +107,8 @@ def main():
         train_loader = DataLoader(train_set, batch_size=64, shuffle=True)
         model = model_class().to(DEVICE)
         histories[name] = train(model, train_loader, val_loader)
+        if args.save_model:
+            torch.save(model.state_dict(), f"{name}.pt")
 
         _, y_true, y_pred = predict(model, test_loader)
         # precision, recall, F1: trung bình cộng của 10 lớp (macro)
@@ -122,6 +132,18 @@ def main():
             ax.legend()
         fig.tight_layout()
         fig.savefig(f"{key}_curves.png", dpi=150)
+        plt.close(fig)
+
+    # Biểu đồ so sánh 3 model trên tập validation (dùng cho slide)
+    for key, label in [("loss", "Loss"), ("acc", "Accuracy")]:
+        fig, ax = plt.subplots(figsize=(8, 5))
+        for name, h in histories.items():
+            ax.plot(range(1, EPOCHS + 1), h[f"val_{key}"], marker="o", label=name)
+        ax.set(title=f"Validation {label}", xlabel="Epoch", ylabel=label)
+        ax.grid(alpha=0.3)
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(f"compare_{key}.png", dpi=200)
         plt.close(fig)
 
     print(f"\n{'Model':<10} {'Accuracy':>9} {'Precision':>10} {'Recall':>8} {'F1':>8}")
